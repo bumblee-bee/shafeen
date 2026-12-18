@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7dd3fc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>শাফিনের দুনিয়া</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:#bae6fd;font-family:"Noto Sans Bengali","Hind Siliguri","Kalpurush","Nirmala UI",system-ui,sans-serif;color:#1e293b}
+#app{position:fixed;inset:0;background:linear-gradient(#7dd3fc,#e0f2fe 60%,#bbf7d0)}
+.view{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
+.view.on{display:flex}
+.bar{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));gap:8px;flex:0 0 auto}
+.bar .ttl{flex:1;text-align:center;font-weight:800;font-size:clamp(16px,4.6vw,24px)}
+.pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.15);min-width:48px;text-align:center}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{background:#fff;border-radius:22px;padding:12px 20px;font-size:20px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.18);color:#1e293b}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.green{background:#4ade80}.btn.orange{background:#fdba74}.btn.pink{background:#f9a8d4}
+.body{flex:1;width:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:8px 14px 20px;min-height:0}
+/* home */
+#v-home .body{justify-content:flex-start}
+.logo{font-size:clamp(28px,8vw,44px);font-weight:900;color:#be123c;text-shadow:0 3px 0 #fff;margin:6px 0 0;text-align:center}
+#kidHome{width:min(48vw,200px);height:auto;max-height:30vh;flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:min(100%,520px);margin-top:6px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:26px;padding:14px 8px;font-weight:800;font-size:clamp(17px,4.6vw,22px);box-shadow:0 7px 0 rgba(0,0,0,.2);color:#1e293b;position:relative;min-height:112px}
+.tile:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.tile .ic{font-size:clamp(40px,12vw,58px);line-height:1}
+.tile small{font-size:14px;font-weight:700;opacity:.75}
+.tile.wide{grid-column:span 2;flex-direction:row;gap:14px}
+.t1{background:#fde68a}.t2{background:#fecaca}.t3{background:#bfdbfe}.t4{background:#ddd6fe}.t5{background:#bbf7d0}
+/* runner */
+#v-runner{background:#7dd3fc}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));pointer-events:none}
+.hud>*{pointer-events:auto}
+.prog{flex:1;height:16px;background:rgba(255,255,255,.7);border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.12)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f472b6,#fb923c);border-radius:99px}
+#bell{position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;font-size:36px;background:#fde047;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+#hint{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(22px,6vw,34px);font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none;padding:0 16px}
+/* modal */
+#modal{position:absolute;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal.on{display:flex}
+.card{background:#fff;border-radius:30px;padding:22px 20px;text-align:center;width:min(100%,380px);box-shadow:0 10px 0 rgba(0,0,0,.2);animation:pop .35s}
+.card h2{margin:0 0 6px;font-size:28px}
+.card .big{font-size:64px;line-height:1.1}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.shake{animation:shake .4s}
+.fx{position:absolute;pointer-events:none;font-size:34px;z-index:60;animation:fly 1.4s ease-out forwards}
+@keyframes fly{0%{transform:translateY(0) scale(.5);opacity:1}100%{transform:translateY(var(--dy)) translateX(var(--dx)) scale(1.3) rotate(240deg);opacity:0}}
+/* generic activity */
+.say{font-size:clamp(20px,5.4vw,28px);font-weight:800;text-align:center;margin:6px 0 10px}
+.dots{display:flex;gap:8px;margin:4px 0 8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #94a3b8}
+.dots i.d{background:#22c55e;box-shadow:none}
+.stage{position:relative;width:min(100%,520px);flex:1;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* shape puzzle */
+.holes,.pieces{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.hole{width:84px;height:84px;border-radius:20px;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 4px 0 rgba(0,0,0,.12)}
+.piece{width:84px;height:84px;touch-action:none;display:flex;align-items:center;justify-content:center;position:relative;z-index:5}
+.piece.drag{z-index:30;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+/* count */
+.items{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:#fff;border-radius:26px;padding:14px;width:min(100%,420px);font-size:clamp(34px,10vw,54px);line-height:1.15}
+.opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.opt{width:92px;height:92px;border-radius:26px;background:#fff;font-size:46px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.opt:active{transform:translateY(3px)}
+.opt.good{background:#86efac}.opt.bad{background:#fca5a5}
+/* memory */
+.mem{display:grid;gap:10px;width:min(100%,420px);margin:auto}
+.mc{aspect-ratio:1;border-radius:20px;background:#a78bfa;font-size:clamp(32px,9vw,48px);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.2);color:#fff;font-weight:900}
+.mc.up{background:#fff}.mc.ok{background:#bbf7d0}
+/* letters */
+.pic{font-size:clamp(90px,28vw,140px);line-height:1.1;animation:bob 2s infinite}
+.let{font-size:clamp(48px,15vw,70px)}
+/* story */
+.scene{font-size:clamp(80px,26vw,130px);text-align:center;line-height:1.1;background:rgba(255,255,255,.7);border-radius:30px;padding:18px 10px;width:min(100%,480px);margin-top:6px}
+.stxt{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center;line-height:1.6;margin:14px 6px;width:min(100%,480px)}
+.navrow{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:auto;padding-top:10px}
+.slist{display:flex;flex-direction:column;gap:12px;width:min(100%,480px)}
+.sbtn{display:flex;align-items:center;gap:14px;background:#fff;border-radius:24px;padding:14px 16px;font-size:clamp(18px,5vw,24px);font-weight:800;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.18);color:#1e293b}
+.sbtn span:first-child{font-size:46px}
+/* day map */
+.path{display:flex;flex-direction:column;gap:10px;width:min(100%,440px);padding-bottom:20px}
+.node{display:flex;align-items:center;gap:12px;background:#fff;border-radius:24px;padding:10px 14px;box-shadow:0 5px 0 rgba(0,0,0,.16);font-weight:800;font-size:clamp(17px,4.8vw,22px);color:#1e293b;text-align:left;width:100%}
+.node .ni{font-size:40px;width:56px;height:56px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.node small{display:block;font-size:14px;opacity:.7;font-weight:700}
+.node.cur{background:#fde047;animation:pulse 1.6s infinite}
+.node.lock{opacity:.45;filter:grayscale(.8)}
+.node .st{margin-left:auto;font-size:26px}
+.room{width:min(100%,460px);flex:1;min-height:280px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;transition:background 1s}
+.room canvas{max-height:36vh}
+.big-btn{font-size:clamp(64px,22vw,110px);background:none;line-height:1;padding:0}
+.germ{position:absolute;font-size:44px;background:none;padding:6px;animation:bob 1.6s infinite}
+.food{width:84px;height:84px;font-size:46px;border-radius:22px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+.foods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0}
+.plate{display:flex;gap:6px;min-height:64px;align-items:center;justify-content:center;font-size:44px;background:rgba(255,255,255,.7);border-radius:50px;padding:6px 20px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <div class="bar"><div class="pill">⭐ <span class="starN">0</span></div><div style="flex:1"></div><button class="pill" id="sndBtn">🔊</button></div>
+  <div class="body">
+    <h1 class="logo">শাফিনের দুনিয়া</h1>
+    <canvas id="kidHome" width="400" height="520"></canvas>
+    <div class="grid">
+      <button class="tile t1 wide" data-go="day"><span class="ic">🌞</span><span>শাফিনের একটা দিন<br><small id="dayInfo"></small></span></button>
+      <button class="tile t2" data-go="cycle"><span class="ic">🚲</span>সাইকেল<small class="lv-cycle"></small></button>
+      <button class="tile t3" data-go="skate"><span class="ic">🛹</span>স্কেটবোর্ড<small class="lv-skate"></small></button>
+      <button class="tile t4" data-go="puzzles"><span class="ic">🧩</span>পাজল</button>
+      <button class="tile t5" data-go="stories"><span class="ic">📖</span>গল্পের বই</button>
+    </div>
+  </div>
+</section>
+
+<!-- GENERIC SUB VIEW -->
+<section class="view" id="v-sub">
+  <div class="bar"><button class="pill" id="backBtn">⬅️</button><div class="ttl" id="subTtl"></div><div class="pill">⭐ <span class="starN">0</span></div></div>
+  <div class="body" id="subBody"></div>
+</section>
+
+<!-- RUNNER -->
+<section class="view" id="v-runner">
+  <canvas id="cv"></canvas>
+  <div class="hud"><button class="pill" id="runBack">⬅️</button><div class="pill" id="hearts">❤️❤️❤️❤️❤️</div><div class="prog"><i id="progBar"></i></div><div class="pill">⭐ <span id="runStars">0</span></div></div>
+  <div id="hint"></div>
+  <button id="bell">🔔</button>
+</section>
+
+<div id="modal"><div class="card" id="modalCard"></div></div>
+</div>
+
+<script>
+"use strict";
+/* ============ বেসিক ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[ri(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const BN='০১২৩৪৫৬৭৮৯', bn=n=>String(n).replace(/\d/g,d=>BN[d]);
+const KEY='shafeen_world_v1';
+let S={stars:0,lv:{cycle:1,skate:1,shape:1,count:1,memory:1,letter:1},day:0,step:0,sound:true,story:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){S={...S,...x,lv:{...S.lv,...(x.lv||{})}}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const addStars=n=>{S.stars+=n;save();refreshHome()};
+function refreshHome(){
+  $$('.starN').forEach(e=>e.textContent=bn(S.stars));
+  $('.lv-cycle').textContent='লেভেল '+bn(S.lv.cycle);
+  $('.lv-skate').textContent='লেভেল '+bn(S.lv.skate);
+  $('#dayInfo').textContent=(S.day+1)+' নম্বর দিন';
+  $('#dayInfo').textContent=bn(S.day+1)+' নম্বর দিন';
+  $('#sndBtn').textContent=S.sound?'🔊':'🔇';
+}
+
+/* ============ শব্দ ============ */
+let AC=null;
+function tone(f,d=.15,type='sine',v=.15,when=0){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+    const t=AC.currentTime+when;
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const snd={
+  ok:()=>{tone(660,.12);tone(880,.18,'sine',.15,.1)},
+  bad:()=>{tone(200,.25,'triangle',.18)},
+  pop:()=>tone(520,.08,'sine',.12),
+  star:()=>{tone(988,.08,'square',.06);tone(1319,.12,'square',.06,.07)},
+  jump:()=>{tone(300,.12,'sine',.12);tone(450,.12,'sine',.1,.06)},
+  bell:()=>{tone(1568,.5,'sine',.12);tone(2093,.6,'sine',.08,.02)},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.13))},
+};
+function say(text){
+  if(!S.sound||!('speechSynthesis' in window))return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang='bn-BD';u.rate=.85;
+    const v=speechSynthesis.getVoices().find(v=>/^bn/i.test(v.lang));if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function burst(n=22){
+  const app=$('#app');
+  for(let i=0;i<n;i++){
+    const e=document.createElement('div');e.className='fx';e.textContent=pick(['⭐','🎉','✨','🌟','🎈']);
+    e.style.left=ri(10,90)+'%';e.style.top=ri(30,70)+'%';
+    e.style.setProperty('--dy',-ri(120,360)+'px');e.style.setProperty('--dx',ri(-120,120)+'px');
+    e.style.animationDelay=rnd(0,.4)+'s';app.appendChild(e);setTimeout(()=>e.remove(),2000);
+  }
+}
+
+/* ============ শাফিন আঁকা ============ */
+/* hip-origin: কোমর (0,0), মাথার মাঝ y=-56, পা y=+32 */
+function drawKid(c,x,y,s,pose,ph,o={}){
+  const skin=o.skin||'#cf9a72',hair=o.hair||'#0d0d10',top=o.top||'#d7263d',bot=o.bot||'#9aa0a6';
+  c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
+  if(pose==='ride')c.rotate(.12);
+  const sw=Math.sin(ph||0);
+  const limb=(x1,y1,x2,y2,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+  const ball=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  const leg=(fx,fy,hx)=>{
+    if(o.skirt)return;
+    limb(hx,2,fx,fy,12,bot);ball(fx+1,fy+2,5.5,skin);
+  };
+  // পা
+  if(pose==='stand'||pose==='peace'){leg(-6,28,-6);leg(6,28,6);}
+  else if(pose==='walk'){leg(sw*13,29-Math.abs(Math.cos(ph))*2,-3);leg(-sw*13,29-Math.abs(Math.sin(ph+1.57))*2,3);}
+  else if(pose==='ride'){const a=ph*2;leg(8+Math.cos(a)*8,26+Math.sin(a)*8,-3);leg(8+Math.cos(a+Math.PI)*8,26+Math.sin(a+Math.PI)*8,3);}
+  else if(pose==='skate'){leg(-13,30,-4);leg(13,30,4);}
+  if(o.skirt){ // লম্বা স্কার্ট
+    c.fillStyle=bot;c.beginPath();c.moveTo(-15,-4);c.lineTo(15,-4);c.lineTo(20,31);c.lineTo(-20,31);c.closePath();c.fill();
+    const f=pose==='walk'?sw*5:0;ball(-8+f,33,5.5,skin);ball(8-f,33,5.5,skin);
+  }
+  // শরীর (শার্ট)
+  c.fillStyle=top;c.beginPath();c.roundRect(-16,-34,32,38,10);c.fill();
+  if(o.badge!==false){ // গোলাপি ব্যাজ
+    c.fillStyle='#ef4444';c.fillRect(-7,-14,5,16);c.fillStyle='#16a34a';c.fillRect(-2,-14,5,13);c.fillStyle='#ef4444';c.fillRect(3,-14,4,16);
+    ball(-1,-18,8,'#f59e0b');ball(-1,-18,6.2,'#fde047');ball(-1,-18,2.6,'#dc2626');
+  }
+  if(o.bag){c.strokeStyle='#92400e';c.lineWidth=4;c.beginPath();c.moveTo(-14,-33);c.lineTo(8,2);c.stroke();c.fillStyle='#b45309';c.beginPath();c.roundRect(-26,-6,20,22,5);c.fill()}
+  // হাত
+  if(pose==='peace'){
+    limb(-14,-28,-27,-54,10,top);limb(14,-28,27,-54,10,top);
+    for(const sx of[-1,1]){ball(sx*28,-58,6,skin);limb(sx*28,-60,sx*24,-72,4.6,skin);limb(sx*28,-60,sx*32,-72,4.6,skin)}
+  }else if(pose==='ride'){
+    limb(8,-26,26,-4,9,top);ball(27,-3,5,skin);
+  }else if(pose==='skate'){
+    limb(-14,-28,-32,-16-Math.sin(ph*2)*3,9,top);limb(14,-28,32,-20+Math.sin(ph*2)*3,9,top);ball(-33,-16,5,skin);ball(33,-20,5,skin);
+  }else if(pose==='walk'){
+    limb(-14,-28,-16-sw*8,-6,9,top);limb(14,-28,16+sw*8,-6,9,top);ball(-16-sw*8,-3,5,skin);ball(16+sw*8,-3,5,skin);
+  }else{limb(-14,-28,-18,-4,9,top);limb(14,-28,18,-4,9,top);ball(-18,-2,5,skin);ball(18,-2,5,skin)}
+  // মাথা
+  ball(-21,-57,5,skin);ball(21,-57,5,skin);
+  ball(0,-57,22,skin);
+  if(o.bun){ball(0,-84,9,hair)}
+  c.fillStyle=hair;c.beginPath();c.arc(0,-60,23.5,Math.PI*.97,Math.PI*2.03);c.fill();
+  c.beginPath();c.moveTo(-23,-62);c.quadraticCurveTo(-8,-70,-2,-58);c.lineTo(-22,-52);c.closePath();c.fill();
+  c.beginPath();c.moveTo(23,-62);c.quadraticCurveTo(8,-70,2,-58);c.lineTo(22,-52);c.closePath();c.fill();
+  // চোখ-মুখ
+  ball(-8,-55,3.4,'#111');ball(8,-55,3.4,'#111');ball(-7,-56,1.1,'#fff');ball(9,-56,1.1,'#fff');
+  ball(-14,-47,4,'rgba(244,114,182,.45)');ball(14,-47,4,'rgba(244,114,182,.45)');
+  c.strokeStyle='#7c2d12';c.lineWidth=2.4;c.beginPath();c.arc(0,-48,6.5,.2,Math.PI-.2);c.stroke();
+  c.restore();
+}
+function drawBike(c,x,gy,s,spin){
+  c.save();c.translate(x,gy);c.scale(s,s);c.lineCap='round';
+  const wheel=(wx)=>{
+    c.strokeStyle='#1f2937';c.lineWidth=5;c.beginPath();c.arc(wx,-22,21,0,7);c.stroke();
+    c.lineWidth=1.5;c.strokeStyle='#9ca3af';
+    for(let i=0;i<6;i++){const a=spin+i*Math.PI/3;c.beginPath();c.moveTo(wx+Math.cos(a)*20,-22+Math.sin(a)*20);c.lineTo(wx-Math.cos(a)*20,-22-Math.sin(a)*20);c.stroke()}
+  };
+  wheel(-30);wheel(30);
+  c.strokeStyle='#2563eb';c.lineWidth=5;
+  c.beginPath();c.moveTo(-30,-22);c.lineTo(-6,-22);c.lineTo(-14,-52);c.lineTo(18,-52);c.lineTo(-6,-22);c.moveTo(18,-52);c.lineTo(30,-22);c.moveTo(18,-52);c.lineTo(22,-62);c.stroke();
+  c.strokeStyle='#111';c.lineWidth=6;c.beginPath();c.moveTo(-20,-54);c.lineTo(-8,-54);c.moveTo(16,-64);c.lineTo(28,-64);c.stroke();
+  c.restore();
+}
+function drawBoard(c,x,gy,s,spin){
+  c.save();c.translate(x,gy);c.scale(s,s);
+  c.fillStyle='#f97316';c.beginPath();c.roundRect(-36,-14,72,7,4);c.fill();
+  c.fillStyle='#111';for(const wx of[-22,22]){c.beginPath();c.arc(wx,-4,5,0,7);c.fill()}
+  c.restore();
+}
+
+/* ============ ভিউ ম্যানেজার ============ */
+let view='home',onBack=null;
+function show(v){
+  $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));view=v;
+  if(v!=='runner')stopRunner();
+  if(v==='home'){startHomeKid()}else stopHomeKid();
+}
+function sub(title,back,build){
+  $('#subTtl').textContent=title;onBack=back;
+  const b=$('#subBody');b.innerHTML='';b.style.background='';
+  show('sub');build(b);refreshHome();
+}
+$('#backBtn').onclick=()=>{snd.pop();(onBack||goHome)()};
+$('#runBack').onclick=()=>{snd.pop();(RN&&RN.exit?RN.exit:goHome)()};
+const goHome=()=>{show('home')};
+$('#sndBtn').onclick=()=>{S.sound=!S.sound;save();refreshHome();if(S.sound)snd.pop()};
+document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},{once:true});
+function modal(html,after){const m=$('#modal');$('#modalCard').innerHTML=html;m.classList.add('on');if(after)after($('#modalCard'))}
+const closeModal=()=>$('#modal').classList.remove('on');
+function winCard(o){ // {title,emoji,stars,btns:[{t,cls,fn}]}
+  snd.win();burst();
+  const st='⭐'.repeat(o.stars||0);
+  modal(`<div class="big">${o.emoji||'🎉'}</div><h2>${o.title}</h2><div style="font-size:34px">${st}</div>${o.text?`<p style="font-size:18px;font-weight:700">${o.text}</p>`:''}<div class="row">${o.btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${b.t}</button>`).join('')}</div>`,
+   c=>c.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{closeModal();snd.pop();o.btns[bt.dataset.i].fn()}));
+}
+
+/* ============ হোম ============ */
+let homeRAF=0;
+function startHomeKid(){
+  stopHomeKid();const cv=$('#kidHome'),c=cv.getContext('2d');let t=0,last=performance.now();
+  const f=now=>{
+    const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;c.clearRect(0,0,cv.width,cv.height);
+    drawKid(c,200,312+Math.sin(t*3)*5,3.7,'peace',0);
+    homeRAF=requestAnimationFrame(f);
+  };homeRAF=requestAnimationFrame(f);
+}
+function stopHomeKid(){cancelAnimationFrame(homeRAF)}
+$$('[data-go]').forEach(b=>b.onclick=()=>{snd.pop();const g=b.dataset.go;
+  if(g==='cycle'||g==='skate')startRunner(g,{level:S.lv[g],free:true,exit:goHome});
+  else if(g==='puzzles')puzzleMenu();else if(g==='stories')storyMenu();else if(g==='day')dayMap();});
+
+/* ============ রানার (সাইকেল / স্কেটবোর্ড / হাঁটা) ============ */
+let RN=null,rafR=0;
+const cv=$('#cv'),cx=cv.getContext('2d');
+function sizeCv(){const d=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth,h=cv.clientHeight;cv.width=w*d;cv.height=h*d;cx.setTransform(d,0,0,d,0,0);if(RN){RN.w=w;RN.h=h}}
+window.addEventListener('resize',()=>{if(view==='runner')sizeCv()});
+function stopRunner(){cancelAnimationFrame(rafR);rafR=0;RN=null}
+function startRunner(mode,o){
+  show('runner');stopRunner();sizeCv();
+  const lvl=o.level||1,L=Math.min(lvl,14);
+  RN={mode,lvl,free:!!o.free,exit:o.exit||goHome,onWin:o.onWin,evening:!!o.evening,
+    w:cv.clientWidth,h:cv.clientHeight,state:'ready',dist:0,t:0,py:0,vy:0,
+    speed:(mode==='walk'?120:145)+L*9,goal:1500+L*220,hearts:5,stars:0,inv:0,spin:0,trick:0,
+    obs:[],pst:[],next:520,hist:[],wob:0};
+  $('#bell').style.display=mode==='cycle'?'block':'none';
+  $('#hint').textContent=lvl<=1&&o.free!==false?'👆 ট্যাপ করলে লাফ!':'ট্যাপ করে শুরু করো';
+  updHud();
+  let last=performance.now();
+  const loop=now=>{if(!RN)return;const dt=Math.min(.033,(now-last)/1000);last=now;stepR(dt);drawR();rafR=requestAnimationFrame(loop)};
+  rafR=requestAnimationFrame(loop);
+}
+function updHud(){
+  $('#hearts').textContent='❤️'.repeat(Math.max(0,RN.hearts))+'🤍'.repeat(5-Math.max(0,RN.hearts));
+  $('#runStars').textContent=bn(RN.stars);
+  $('#progBar').style.width=Math.min(100,RN.dist/RN.goal*100)+'%';
+}
+function jump(){
+  if(!RN)return;
+  if(RN.state==='ready'){RN.state='run';$('#hint').textContent='';return}
+  if(RN.state!=='run')return;
+  if(RN.py<=0.5){RN.vy=RN.mode==='skate'?640:RN.mode==='walk'?560:600;snd.jump();if(RN.mode==='skate')RN.trick=1}
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+window.addEventListener('keydown',e=>{if(view==='runner'&&(e.code==='Space'||e.code==='ArrowUp')){e.preventDefault();jump()}});
+$('#bell').addEventListener('pointerdown',e=>{e.stopPropagation();snd.bell()});
+function spawnR(){
+  const R=RN,vw=R.w/scaleR();
+  while(R.next<R.dist+vw+160&&R.next<R.goal-260){
+    const x=R.next;let t;
+    if(R.mode==='skate')t=pick(['cone','ramp','ramp','cone']);
+    else if(R.mode==='walk')t=pick(['puddle','stone','puddle']);
+    else t=pick(['stone','stone','puddle','cone']);
+    const d={stone:{w:34,h:26},cone:{w:26,h:38},puddle:{w:56,h:7},ramp:{w:62,h:24}}[t];
+    R.obs.push({t,x,w:d.w,h:d.h,hit:0});
+    if(t==='ramp'){for(let i=0;i<4;i++)R.pst.push({x:x+10+i*34,y:110+Math.sin(i/3*Math.PI)*60,got:0})}
+    else{for(let i=-1;i<=1;i++)R.pst.push({x:x+i*34,y:t==='puddle'?60:70+(1-Math.abs(i))*36,got:0})}
+    R.next+=rnd(330,470)-Math.min(R.lvl,10)*8;
+    if(Math.random()<.5)R.pst.push({x:R.next-170,y:24,got:0});
+  }
+}
+const scaleR=()=>Math.min(RN.h/380,RN.w/430);
+function stepR(dt){
+  const R=RN;R.t+=dt;
+  if(R.inv>0)R.inv-=dt;if(R.wob>0)R.wob-=dt;
+  const g=1500;
+  if(R.state==='run'){
+    R.dist+=R.speed*dt;
+    R.vy-=g*dt;R.py+=R.vy*dt;if(R.py<=0){R.py=0;R.vy=0;R.trick=0}
+    if(R.trick)R.spin+=dt*9;else R.spin=0;
+    spawnR();
+    const vw=R.w/scaleR(),ux=vw*.26;
+    // সংঘর্ষ
+    for(const o of R.obs){
+      if(o.hit)continue;
+      const dx=o.x-R.dist; // পর্দার ওপর অবস্থান = ux+dx
+      if(R.mode==='skate'&&o.t==='ramp'){
+        if(dx>-10&&dx<22&&R.py<2){R.vy=800;R.trick=1;o.hit=-1;snd.jump()}
+        continue;
+      }
+      const pw=R.mode==='cycle'?40:14;
+      if(Math.abs(dx)<o.w/2+pw*.7&&R.py<o.h-2&&R.inv<=0){
+        o.hit=1;R.hearts--;R.inv=1.3;R.wob=.6;snd.bad();updHud();
+        if(R.hearts<=0){R.state='lose';setTimeout(loseR,500)}
+      }
+    }
+    for(const s of R.pst){
+      if(s.got)continue;const dx=s.x-R.dist;
+      if(Math.abs(dx)<22&&Math.abs(s.y-(R.py+36))<34){s.got=1;R.stars++;snd.star();updHud()}
+    }
+    R.obs=R.obs.filter(o=>o.x-R.dist>-120);R.pst=R.pst.filter(s=>s.x-R.dist>-120);
+    R.hist.push({t:R.t,py:R.py});if(R.hist.length>90)R.hist.shift();
+    updHud();
+    if(R.dist>=R.goal&&R.state==='run'){R.state='win';setTimeout(winR,900)}
+  }else if(R.state==='win'){R.dist+=R.speed*dt*.4;R.py=0}
+}
+function loseR(){
+  if(!RN)return;
+  modal(`<div class="big">💪</div><h2>আবার চেষ্টা করি!</h2><p style="font-size:18px;font-weight:700">শাফিন পারবে!</p><div class="row"><button class="btn green" id="m1">আবার খেলি</button><button class="btn" id="m2">🏠</button></div>`,c=>{
+    c.querySelector('#m1').onclick=()=>{closeModal();startRunner(RN.mode,{level:RN.lvl,free:RN.free,exit:RN.exit,onWin:RN.onWin,evening:RN.evening})};
+    c.querySelector('#m2').onclick=()=>{closeModal();RN.exit()};
+  });
+}
+function winR(){
+  if(!RN)return;
+  const R=RN,earn=(R.hearts>=4?3:R.hearts>=2?2:1),gain=earn+R.stars;addStars(gain);
+  const mode=R.mode,lvl=R.lvl,exit=R.exit,free=R.free,onWin=R.onWin,ev=R.evening;
+  if(free&&S.lv[mode]===lvl){S.lv[mode]=lvl+1;save()}
+  const btns=[];
+  if(free)btns.push({t:'পরের লেভেল ➡️',cls:'green',fn:()=>startRunner(mode,{level:lvl+1,free:true,exit})});
+  else btns.push({t:'চলো এগোই ➡️',cls:'green',fn:()=>onWin&&onWin()});
+  btns.push({t:'আবার 🔁',fn:()=>startRunner(mode,{level:lvl,free,exit,onWin,evening:ev})});
+  if(free)btns.push({t:'🏠',fn:exit});
+  winCard({title:'বাহ! শাফিন পেরেছে!',emoji:mode==='skate'?'🛹':mode==='cycle'?'🚲':'🏫',stars:earn,text:'+'+bn(gain)+' ⭐',btns});
+}
+function drawR(){
+  const R=RN,c=cx,w=R.w,h=R.h,s=scaleR(),gy=Math.round(h*.74),vw=w/s;
+  // আকাশ
+  const sky=c.createLinearGradient(0,0,0,gy);
+  if(R.evening){sky.addColorStop(0,'#fdba74');sky.addColorStop(1,'#fef3c7')}else{sky.addColorStop(0,'#7dd3fc');sky.addColorStop(1,'#e0f2fe')}
+  c.fillStyle=sky;c.fillRect(0,0,w,h);
+  c.fillStyle=R.evening?'#fb923c':'#fde047';c.beginPath();c.arc(w*.82,gy*.22,34*s,0,7);c.fill();
+  // মেঘ
+  c.fillStyle='rgba(255,255,255,.9)';
+  for(let i=0;i<4;i++){const x=((i*260-R.dist*.12*s)%(w+300)+w+300)%(w+300)-150,y=gy*(.15+.1*((i*37)%3));
+    c.beginPath();c.arc(x,y,22*s,0,7);c.arc(x+26*s,y+4*s,18*s,0,7);c.arc(x-24*s,y+6*s,16*s,0,7);c.fill()}
+  // পাহাড়
+  c.fillStyle='#86efac';c.beginPath();c.moveTo(0,gy);
+  for(let x=0;x<=w;x+=12){c.lineTo(x,gy-26*s-Math.sin((x/s+R.dist*.3)/70)*18*s)}c.lineTo(w,gy);c.fill();
+  // গাছ ও বাড়ি
+  for(let i=0;i<8;i++){
+    const wx=((i*230-R.dist*.55)%(8*230)+8*230)%(8*230)-120,x=wx*s;if(x<-80||x>w+80)continue;
+    if(i%3===0){c.fillStyle='#fca5a5';c.fillRect(x,gy-58*s,56*s,50*s);c.fillStyle='#7f1d1d';c.beginPath();c.moveTo(x-6*s,gy-58*s);c.lineTo(x+28*s,gy-86*s);c.lineTo(x+62*s,gy-58*s);c.fill();c.fillStyle='#fff';c.fillRect(x+20*s,gy-34*s,16*s,26*s)}
+    else{c.fillStyle='#92400e';c.fillRect(x+10*s,gy-34*s,10*s,30*s);c.fillStyle='#16a34a';c.beginPath();c.arc(x+15*s,gy-48*s,24*s,0,7);c.fill()}
+  }
+  // মাটি
+  c.fillStyle='#4ade80';c.fillRect(0,gy,w,h-gy);
+  c.fillStyle='#a8a29e';c.fillRect(0,gy+6*s,w,34*s);
+  c.fillStyle='#fff';for(let x=-((R.dist*s)%(70*s));x<w;x+=70*s)c.fillRect(x,gy+22*s,36*s,4*s);
+  c.fillStyle='#86efac';c.fillRect(0,gy+40*s,w,h-gy);
+  const ux=vw*.26,px=ux*s;
+  // শেষ রেখা
+  const fx=(R.goal-R.dist)*s+px;
+  if(fx<w+200){
+    if(R.mode==='walk'){c.fillStyle='#fde68a';c.fillRect(fx,gy-130*s,130*s,128*s);c.fillStyle='#b91c1c';c.fillRect(fx-8*s,gy-146*s,146*s,18*s);c.fillStyle='#38bdf8';for(let i=0;i<3;i++)c.fillRect(fx+14*s+i*38*s,gy-104*s,26*s,26*s);c.fillStyle='#78350f';c.fillRect(fx+50*s,gy-52*s,30*s,50*s);
+      c.fillStyle='#be123c';c.font=`800 ${15*s}px sans-serif`;c.textAlign='center';c.fillText('স্কুল',fx+65*s,gy-130*s)}
+    else{c.fillStyle='#fff';c.fillRect(fx,gy-90*s,6*s,92*s);c.fillStyle='#ef4444';c.beginPath();c.moveTo(fx+6*s,gy-90*s);c.lineTo(fx+60*s,gy-72*s);c.lineTo(fx+6*s,gy-54*s);c.fill();
+      for(let i=0;i<8;i++){c.fillStyle=i%2?'#111':'#fff';c.fillRect(fx-30*s,gy+6*s+i*4.2*s,14*s,4.2*s)}}
+  }
+  // বাধা
+  for(const o of R.obs){
+    const x=(o.x-R.dist)*s+px;if(x<-100||x>w+100)continue;
+    c.save();c.translate(x,gy+14*s);c.scale(s,s);if(o.hit>0)c.globalAlpha=.35;
+    if(o.t==='stone'){c.fillStyle='#78716c';c.beginPath();c.moveTo(-17,0);c.quadraticCurveTo(-18,-24,-4,-26);c.quadraticCurveTo(16,-28,17,0);c.fill();c.fillStyle='#a8a29e';c.beginPath();c.arc(-4,-16,6,0,7);c.fill()}
+    else if(o.t==='cone'){c.fillStyle='#fb923c';c.beginPath();c.moveTo(-13,0);c.lineTo(0,-38);c.lineTo(13,0);c.fill();c.fillStyle='#fff';c.fillRect(-8,-16,16,6);c.fillStyle='#ea580c';c.fillRect(-16,-3,32,5)}
+    else if(o.t==='puddle'){c.fillStyle='#38bdf8';c.beginPath();c.ellipse(0,-2,30,7,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-8,-4,9,2,0,0,7);c.fill()}
+    else if(o.t==='ramp'){c.fillStyle='#a16207';c.beginPath();c.moveTo(-31,0);c.lineTo(31,0);c.lineTo(31,-24);c.closePath();c.fill();c.fillStyle='#fde047';c.beginPath();c.moveTo(-6,0);c.lineTo(31,-24);c.lineTo(31,-14);c.lineTo(12,0);c.closePath();c.fill()}
+    c.restore();
+  }
+  // তারা
+  for(const st of R.pst){
+    if(st.got)continue;const x=(st.x-R.dist)*s+px;if(x<-40||x>w+40)continue;
+    const y=gy+14*s-st.y*s+Math.sin(R.t*5+st.x)*3*s;
+    c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#fbbf24';c.strokeStyle='#d97706';c.lineWidth=2.5;c.beginPath();
+    for(let i=0;i<10;i++){const r=i%2?7:15,a=-Math.PI/2+i*Math.PI/5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.stroke();c.restore();
+  }
+  // শাফিন
+  const py=R.py,ph=R.dist/22;
+  const blink=R.inv>0&&Math.floor(R.t*14)%2===0;
+  const base=gy+14*s;
+  c.save();if(blink)c.globalAlpha=.4;
+  if(R.wob>0){c.translate(px,base);c.rotate(Math.sin(R.wob*30)*.08);c.translate(-px,-base)}
+  if(R.mode==='cycle'){
+    const by=base-py*s;drawBike(c,px,by,s,R.dist/20);
+    drawKid(c,px-2*s,by-52*s,s,'ride',ph);
+  }else if(R.mode==='skate'){
+    const by=base-py*s;
+    c.save();if(R.trick){c.translate(px,by-10*s);c.rotate(R.spin*0);c.translate(-px,-(by-10*s))}
+    drawBoard(c,px,by,s,0);
+    drawKid(c,px,by-46*s,s,'skate',R.t*5);c.restore();
+  }else{
+    // আম্মু (পেছনে)
+    const dly=70/R.speed;let hp=0;for(let i=R.hist.length-1;i>=0;i--){if(R.hist[i].t<=R.t-dly){hp=R.hist[i].py;break}}
+    drawKid(c,px-72*s,base-hp*s-34*s*1.45,s*1.45,'walk',ph*1.1+1.2,{top:'#0d9488',bot:'#134e4a',skirt:1,bun:1,badge:false,bag:true});
+    drawKid(c,px,base-py*s-33*s,s,'walk',ph*(py>0?0.2:1));
+  }
+  c.restore();
+}
+
+/* ============ পাজল ============ */
+function dotsHTML(n){return `<div class="dots">${'<i></i>'.repeat(n)}</div>`}
+function markDot(i){const d=$$('.dots i')[i];if(d)d.classList.add('d')}
+/* একটি পাজল-খেলা: rounds সংখ্যক প্রশ্ন, শেষে win */
+function playRounds(key,rounds,build,o){
+  // o:{title,back,done(stars)}
+  let i=0,miss=0;
+  const root=$('#subBody');
+  const next=()=>{
+    root.innerHTML=dotsHTML(rounds);for(let k=0;k<i;k++)markDot(k);
+    const st=document.createElement('div');st.className='stage';root.appendChild(st);
+    build(st,{lvl:o.lvl,wrong:()=>{miss++;snd.bad()},right:()=>{
+      snd.ok();markDot(i);i++;
+      if(i>=rounds)setTimeout(finish,500);else setTimeout(next,650);
+    }});
+  };
+  const finish=()=>{
+    const earn=miss<=1?3:miss<=3?2:1;addStars(earn);
+    const lv=o.lvl;if(o.free&&S.lv[key]===lv){S.lv[key]=lv+1;save()}
+    const btns=[];
+    if(o.free)btns.push({t:'পরের লেভেল ➡️',cls:'green',fn:()=>o.again(lv+1)});
+    else btns.push({t:'চলো এগোই ➡️',cls:'green',fn:()=>o.done()});
+    btns.push({t:'আবার 🔁',fn:()=>o.again(lv)});
+    if(o.free)btns.push({t:'⬅️',fn:()=>puzzleMenu()});
+    winCard({title:'দারুণ! সব ঠিক!',emoji:'🧠',stars:earn,text:'+'+bn(earn)+' ⭐',btns});
+  };
+  next();
+}
+function puzzleMenu(){
+  sub('পাজল',goHome,b=>{
+    b.innerHTML=`<div class="slist">
+    <button class="sbtn" data-p="shape"><span>🔺</span><span>আকার মেলাও<br><small>লেভেল ${bn(S.lv.shape)}</small></span></button>
+    <button class="sbtn" data-p="count"><span>🍎</span><span>গুনে দেখো<br><small>লেভেল ${bn(S.lv.count)}</small></span></button>
+    <button class="sbtn" data-p="memory"><span>🃏</span><span>মনে রাখো<br><small>লেভেল ${bn(S.lv.memory)}</small></span></button>
+    <button class="sbtn" data-p="letter"><span>🔤</span><span>অক্ষর চিনি<br><small>লেভেল ${bn(S.lv.letter)}</small></span></button></div>`;
+    b.querySelectorAll('.sbtn').forEach(x=>x.onclick=()=>{snd.pop();PUZ[x.dataset.p]({lvl:S.lv[x.dataset.p],free:true})});
+  });
+}
+const SHAPES={
+  circle:c=>`<circle cx="40" cy="40" r="30" fill="${c}"/>`,
+  square:c=>`<rect x="12" y="12" width="56" height="56" rx="6" fill="${c}"/>`,
+  triangle:c=>`<polygon points="40,8 72,68 8,68" fill="${c}" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`,
+  star:c=>`<polygon points="40,6 49,30 74,31 54,47 61,72 40,57 19,72 26,47 6,31 31,30" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`,
+  heart:c=>`<path d="M40 70 C6 46 10 14 28 14 C36 14 40 22 40 26 C40 22 44 14 52 14 C70 14 74 46 40 70Z" fill="${c}"/>`,
+  diamond:c=>`<polygon points="40,6 72,40 40,74 8,40" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`,
+};
+const svgShape=(t,c,sz=84)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 80 80">${SHAPES[t](c)}</svg>`;
+const PUZ={
+ shape(o){
+  const lvl=o.lvl,k=Math.min(4,2+Math.floor((lvl-1)/2));
+  sub('আকার মেলাও',puzzleMenu,()=>{
+   playRounds('shape',3,(st,g)=>{
+    const names=shuffle(Object.keys(SHAPES)).slice(0,k),cols=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899'];
+    const col={};names.forEach((n,i)=>col[n]=cols[i]);
+    st.innerHTML=`<div class="say">ঠিক জায়গায় বসাও 👇</div><div class="holes"></div><div class="pieces"></div>`;
+    const H=st.querySelector('.holes'),P=st.querySelector('.pieces');let left=k;
+    names.forEach(n=>{const h=document.createElement('div');h.className='hole';h.dataset.s=n;h.innerHTML=svgShape(n,'#cbd5e1');H.appendChild(h)});
+    shuffle(names).forEach(n=>{
+      const p=document.createElement('div');p.className='piece';p.innerHTML=svgShape(n,col[n]);P.appendChild(p);
+      let sx=0,sy=0,id=null;
+      p.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;p.setPointerCapture(id);sx=e.clientX;sy=e.clientY;p.classList.add('drag');snd.pop()});
+      p.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;p.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px)`});
+      const end=e=>{
+        if(e.pointerId!==id)return;id=null;p.classList.remove('drag');
+        const r=p.getBoundingClientRect(),cxp=r.left+r.width/2,cyp=r.top+r.height/2;
+        let hit=null;H.querySelectorAll('.hole').forEach(h=>{const q=h.getBoundingClientRect();if(cxp>q.left-10&&cxp<q.right+10&&cyp>q.top-10&&cyp<q.bottom+10)hit=h});
+        if(hit&&hit.dataset.s===n&&!hit.dataset.done){hit.dataset.done=1;hit.innerHTML=svgShape(n,col[n]);p.remove();snd.star();if(--left===0)g.right()}
+        else{if(hit)g.wrong();p.style.transition='transform .25s';p.style.transform='';setTimeout(()=>p.style.transition='',260);if(hit){p.classList.add('shake');setTimeout(()=>p.classList.remove('shake'),400)}}
+      };
+      p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
+    });
+   },{lvl,free:o.free,done:o.done,again:l=>PUZ.shape({lvl:l,free:true})});
+  });
+ },
+ count(o){
+  const lvl=o.lvl,mx=lvl<=1?3:lvl<=2?5:lvl<=3?7:10;
+  sub('গুনে দেখো',puzzleMenu,()=>{
+   playRounds('count',5,(st,g)=>{
+    const n=ri(1,mx),em=pick(['🍎','🐥','🎈','🚗','🌸','🐟','⭐','🍌']);
+    const opts=new Set([n]);while(opts.size<3)opts.add(Math.max(1,Math.min(10,n+ri(-2,2))||ri(1,mx)));
+    st.innerHTML=`<div class="say">কয়টা আছে?</div><div class="items">${em.repeat(n)}</div><div class="opts">${shuffle([...opts]).map(v=>`<button class="opt" data-v="${v}">${bn(v)}</button>`).join('')}</div>`;
+    st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.v===n){b.classList.add('good');st.querySelectorAll('.opt').forEach(x=>x.onclick=null);say(bn(n));g.right()}
+      else{b.classList.add('bad','shake');g.wrong()}
+    });
+   },{lvl,free:o.free,done:o.done,again:l=>PUZ.count({lvl:l,free:true})});
+  });
+ },
+ memory(o){
+  const lvl=o.lvl,pairs=[2,3,4,6,8][Math.min(4,lvl-1)],cols=pairs<=2?2:pairs===3?3:4;
+  sub('মনে রাখো',puzzleMenu,()=>{
+   playRounds('memory',1,(st,g)=>{
+    const em=shuffle(['🐶','🐱','🐘','🦁','🐸','🐵','🐰','🐯','🐼','🐔']).slice(0,pairs);
+    const cards=shuffle([...em,...em]);
+    st.innerHTML=`<div class="say">একই ছবি খুঁজে বের করো</div><div class="mem" style="grid-template-columns:repeat(${cols},1fr)"></div>`;
+    const M=st.querySelector('.mem');let open=[],lock=false,found=0;
+    cards.forEach(e=>{
+      const d=document.createElement('button');d.className='mc';d.textContent='❓';
+      d.onclick=()=>{
+        if(lock||d.classList.contains('up')||d.classList.contains('ok'))return;
+        d.classList.add('up');d.textContent=e;snd.pop();open.push(d);
+        if(open.length===2){
+          lock=true;const[a,b]=open;
+          if(a.textContent===b.textContent){setTimeout(()=>{a.className='mc ok';b.className='mc ok';open=[];lock=false;snd.star();if(++found===pairs)g.right()},350)}
+          else{g.wrong();setTimeout(()=>{[a,b].forEach(x=>{x.className='mc';x.textContent='❓'});open=[];lock=false},800)}
+        }
+      };M.appendChild(d);
+    });
+   },{lvl,free:o.free,done:o.done,again:l=>PUZ.memory({lvl:l,free:true})});
+  });
+ },
+ letter(o){
+  const lvl=o.lvl,pool=LET.slice(0,Math.min(LET.length,4+lvl*2));
+  sub('অক্ষর চিনি',puzzleMenu,()=>{
+   playRounds('letter',5,(st,g)=>{
+    const a=pick(pool);let ch=[a];while(ch.length<3){const x=pick(LET);if(!ch.includes(x))ch.push(x)}
+    st.innerHTML=`<div class="say">এই ছবির শুরুর অক্ষর কোনটা?</div><div class="pic">${a.e}</div><div style="font-size:26px;font-weight:800">${a.w}</div><div class="opts">${shuffle(ch).map(x=>`<button class="opt let" data-l="${x.l}">${x.l}</button>`).join('')}</div>`;
+    say(a.w);
+    st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(b.dataset.l===a.l){b.classList.add('good');st.querySelectorAll('.opt').forEach(x=>x.onclick=null);say(a.l+' তে '+a.w);g.right()}
+      else{b.classList.add('bad','shake');g.wrong()}
+    });
+   },{lvl,free:o.free,done:o.done,again:l=>PUZ.letter({lvl:l,free:true})});
+  });
+ }
+};
+const LET=[
+ {l:'অ',e:'🐍',w:'অজগর'},{l:'আ',e:'🥭',w:'আম'},{l:'ই',e:'🐭',w:'ইঁদুর'},{l:'ঈ',e:'🦅',w:'ঈগল'},
+ {l:'ক',e:'🍌',w:'কলা'},{l:'খ',e:'🐰',w:'খরগোশ'},{l:'গ',e:'🐄',w:'গরু'},{l:'ঘ',e:'⏰',w:'ঘড়ি'},
+ {l:'চ',e:'🌙',w:'চাঁদ'},{l:'ছ',e:'☂️',w:'ছাতা'},{l:'জ',e:'🚢',w:'জাহাজ'},{l:'ট',e:'🦜',w:'টিয়া'},
+ {l:'ত',e:'🍉',w:'তরমুজ'},{l:'ন',e:'⛵',w:'নৌকা'},{l:'প',e:'🐦',w:'পাখি'},{l:'ফ',e:'🌸',w:'ফুল'},
+ {l:'ব',e:'🐯',w:'বাঘ'},{l:'ম',e:'🐟',w:'মাছ'},{l:'র',e:'🚆',w:'রেলগাড়ি'},{l:'শ',e:'🦊',w:'শিয়াল'},
+ {l:'স',e:'☀️',w:'সূর্য'},{l:'হ',e:'🐘',w:'হাতি'}
+];
+
+/* ============ গল্পের বই ============ */
+const STORIES=[
+ {id:'ball',e:'⚽',t:'শাফিন আর হারানো বল',p:[
+  ['🏠⚽','শাফিনের একটা লাল বল ছিল। সে রোজ বলটা নিয়ে খেলত।'],
+  ['😢🔍','একদিন বলটা হারিয়ে গেল। শাফিনের খুব মন খারাপ হলো।'],
+  ['🐱💬','বিড়ালছানা বলল, মিয়াঁউ! আমি দেখেছি, বলটা বাগানে গড়িয়ে গেছে।'],
+  ['🌳⚽','বাগানে গিয়ে শাফিন গাছের নিচে বলটা খুঁজে পেল।'],
+  ['😊🐱','শাফিন বলল, ধন্যবাদ! তারপর দুজন মিলে খেলল।']]},
+ {id:'school',e:'🏫',t:'আম্মুর স্কুল',p:[
+  ['🌅👩‍🏫','সকাল হলো। শাফিনের আম্মু স্কুলে পড়ান।'],
+  ['🎒👦','শাফিন তার ছোট্ট ব্যাগ নিল। সে আম্মুর সাথে স্কুলে যাবে।'],
+  ['🚶‍♀️🚶','দুজনে হাত ধরে হেঁটে চলল। পথে একটা পাখি ডাকছিল।'],
+  ['🏫👧👦','স্কুলে অনেক বন্ধু! আম্মু সবাইকে নতুন অক্ষর শেখালেন।'],
+  ['🏡🌙','বিকেলে বাড়ি ফিরে শাফিন বলল, আম্মু, কাল আবার স্কুলে যাব!']]},
+ {id:'cycle',e:'🚲',t:'ছোট্ট সাইকেল',p:[
+  ['🚲✨','শাফিনের একটা নীল সাইকেল ছিল। ক্রিং ক্রিং!'],
+  ['🪨🚲','রাস্তায় একটা বড় পাথর। শাফিন ভয় পেল না।'],
+  ['🤸💨','সে সাবধানে পাশ কাটিয়ে গেল। সামনে ফাঁকা রাস্তা!'],
+  ['⭐🌈','রাস্তার শেষে একটা রংধনু। শাফিন হাসতে হাসতে বলল, আমি পেরেছি!']]},
+ {id:'brush',e:'🪥',t:'ঝকঝকে দাঁত',p:[
+  ['🦠😈','ছোট্ট জীবাণুরা দাঁতে খেলতে চাইল। হি হি হি!'],
+  ['🪥👦','শাফিন বলল, না না! আমি ব্রাশ করব।'],
+  ['🫧🦷','ঘষা ঘষা ঘষা! জীবাণুরা সব পালিয়ে গেল।'],
+  ['😁✨','শাফিনের দাঁত ঝকঝক করে উঠল।']]}
+];
+function storyMenu(){
+  sub('গল্পের বই',goHome,b=>{
+    b.innerHTML=`<div class="slist">${STORIES.map(s=>`<button class="sbtn" data-s="${s.id}"><span>${s.e}</span><span>${s.t}${S.story[s.id]?' ✅':''}</span></button>`).join('')}</div>`;
+    b.querySelectorAll('.sbtn').forEach(x=>x.onclick=()=>{snd.pop();readStory(STORIES.find(s=>s.id===x.dataset.s),{back:storyMenu})});
+  });
+}
+function readStory(st,o){
+  let i=0;
+  sub(st.t,o.back,b=>{
+    const draw=()=>{
+      const [sc,tx]=st.p[i];
+      b.innerHTML=`${dotsHTML(st.p.length)}<div class="scene">${sc}</div><div class="stxt">${tx}</div><div class="navrow"><button class="btn" id="pv" ${i?'':'disabled style="opacity:.4"'}>⬅️</button><button class="btn orange" id="rd">🔊</button><button class="btn green" id="nx">${i===st.p.length-1?'শেষ ✔️':'➡️'}</button></div>`;
+      for(let k=0;k<=i;k++)markDot(k);
+      b.querySelector('#pv').onclick=()=>{if(i){i--;snd.pop();draw()}};
+      b.querySelector('#rd').onclick=()=>say(tx);
+      b.querySelector('#nx').onclick=()=>{
+        if(i<st.p.length-1){i++;snd.pop();draw();say(st.p[i][1])}
+        else{S.story[st.id]=1;addStars(1);winCard({title:'গল্প শেষ!',emoji:'📖',stars:1,btns:[{t:o.done?'চলো এগোই ➡️':'আরেকটা গল্প',cls:'green',fn:()=>o.done?o.done():storyMenu()}]})}
+      };
+    };draw();
+  });
+}
+
+/* ============ শাফিনের একটা দিন ============ */
+const DAY=[
+ {i:'⏰',time:'সকাল ৬:৩০',n:'ঘুম থেকে ওঠা',run:d=>actWake(d)},
+ {i:'🪥',time:'সকাল ৭:০০',n:'দাঁত ব্রাশ',run:d=>actBrush(d)},
+ {i:'🍳',time:'সকাল ৭:৩০',n:'নাস্তা',run:d=>actEat(d)},
+ {i:'🏫',time:'সকাল ৮:৩০',n:'আম্মুর সাথে স্কুলে',run:d=>startRunner('walk',{level:1+S.day,free:false,onWin:d,exit:dayMap})},
+ {i:'🔤',time:'সকাল ১০:০০',n:'ক্লাসে অক্ষর শেখা',run:d=>PUZ.letter({lvl:1+S.day,free:false,done:d})},
+ {i:'🚲',time:'দুপুর ১:০০',n:'সাইকেলে বাড়ি ফেরা',run:d=>startRunner('cycle',{level:1+S.day,free:false,onWin:d,exit:dayMap,evening:true})},
+ {i:'📖',time:'সন্ধ্যা ৭:০০',n:'গল্প শোনা',run:d=>readStory(STORIES[S.day%STORIES.length],{back:dayMap,done:d})},
+ {i:'🌙',time:'রাত ৯:০০',n:'ঘুমের সময়',run:d=>actSleep(d)},
+];
+function dayMap(){
+  sub('শাফিনের একটা দিন',goHome,b=>{
+    const cur=S.step;
+    b.innerHTML=`<div class="say">${bn(S.day+1)} নম্বর দিন ${cur<=1?'🌅':cur<=5?'☀️':cur<=6?'🌇':'🌙'}</div><div class="path">${DAY.map((d,i)=>`
+      <button class="node ${i<cur?'':i===cur?'cur':'lock'}" data-i="${i}"><span class="ni">${d.i}</span><span>${d.n}<small>${d.time}</small></span><span class="st">${i<cur?'✅':i===cur?'▶️':'🔒'}</span></button>`).join('')}</div>`;
+    b.querySelectorAll('.node').forEach(n=>n.onclick=()=>{
+      const i=+n.dataset.i;if(i>S.step){snd.bad();n.classList.add('shake');setTimeout(()=>n.classList.remove('shake'),400);return}
+      snd.pop();DAY[i].run(()=>{if(S.step===i){S.step=i+1;save()}addStars(1);
+        if(S.step>=DAY.length)dayEnd();else dayMap()});
+    });
+  });
+}
+function dayEnd(){
+  winCard({title:'শাফিনের দিন শেষ!',emoji:'🌟',stars:3,text:'শাফিন আজ সব কাজ করেছে। শুভরাত্রি!',btns:[{t:'নতুন দিন শুরু ☀️',cls:'green',fn:()=>{S.day++;S.step=0;save();dayMap()}},{t:'🏠',fn:goHome}]});
+}
+function kidCanvas(parent,pose,w=300,h=380,sc=3){
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText=`width:${w*.7}px;height:${h*.7}px`;parent.appendChild(c);
+  const g=c.getContext('2d');const draw=(y=0,ph=0)=>{g.clearRect(0,0,w,h);drawKid(g,w/2,h*.69+y,sc,pose,ph)};draw();return{c,draw};
+}
+function actWake(done){
+  sub('ঘুম থেকে ওঠা',dayMap,b=>{
+    b.innerHTML=`<div class="say">অ্যালার্ম বাজছে! বন্ধ করো ⏰</div><div class="room" style="background:#1e3a8a"><button class="big-btn" id="al" style="animation:shake .5s infinite">⏰</button></div>`;
+    const t=setInterval(()=>tone(880,.12,'square',.05),500);
+    b.querySelector('#al').onclick=()=>{
+      clearInterval(t);snd.ok();const r=b.querySelector('.room');r.style.background='linear-gradient(#fde68a,#fff7ed)';
+      r.innerHTML=`<div style="font-size:60px">🌅</div>`;kidCanvas(r,'peace');
+      b.querySelector('.say').textContent='সুপ্রভাত শাফিন! ☀️';say('সুপ্রভাত শাফিন');burst(12);
+      const bt=document.createElement('button');bt.className='btn green';bt.textContent='চলো ➡️';bt.onclick=done;b.appendChild(bt);
+    };
+    $('#backBtn').addEventListener('click',()=>clearInterval(t),{once:true});
+  });
+}
+function actBrush(done){
+  sub('দাঁত ব্রাশ',dayMap,b=>{
+    b.innerHTML=`<div class="say">জীবাণুগুলোকে ট্যাপ করে তাড়াও! 🪥</div><div class="room" style="background:#e0f2fe"><div style="font-size:min(60vw,240px);line-height:1">😁</div></div>`;
+    const r=b.querySelector('.room');let left=7;
+    for(let i=0;i<7;i++){
+      const g=document.createElement('button');g.className='germ';g.textContent='🦠';g.style.left=ri(12,78)+'%';g.style.top=ri(30,78)+'%';g.style.animationDelay=rnd(0,1)+'s';
+      g.onclick=()=>{g.remove();snd.pop();if(--left===0){snd.win();b.querySelector('.say').textContent='ঝকঝকে দাঁত! ✨';burst(14);const bt=document.createElement('button');bt.className='btn green';bt.textContent='চলো ➡️';bt.onclick=done;b.appendChild(bt)}};
+      r.appendChild(g);
+    }
+  });
+}
+function actEat(done){
+  sub('নাস্তা',dayMap,b=>{
+    const good=['🥚','🍌','🥛','🍞','🍎','🥕'],bad=['🍭','🍟','🥤','🍩'];
+    const all=shuffle([...shuffle(good).slice(0,4),...shuffle(bad).slice(0,4)]);
+    b.innerHTML=`<div class="say">৩টা ভালো খাবার প্লেটে নাও 🍽️</div><div class="foods">${all.map(f=>`<button class="food" data-f="${f}">${f}</button>`).join('')}</div><div class="plate" id="plate">🍽️</div>`;
+    let n=0;const pl=b.querySelector('#plate');
+    b.querySelectorAll('.food').forEach(f=>f.onclick=()=>{
+      if(good.includes(f.dataset.f)){
+        f.style.visibility='hidden';snd.ok();if(!n)pl.textContent='';pl.textContent+=f.dataset.f;
+        if(++n===3){snd.win();b.querySelector('.say').textContent='শাফিন নাস্তা খেল! 😋';burst(12);const bt=document.createElement('button');bt.className='btn green';bt.textContent='চলো ➡️';bt.onclick=done;b.appendChild(bt)}
+      }else{snd.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400)}
+    });
+  });
+}
+function actSleep(done){
+  sub('ঘুমের সময়',dayMap,b=>{
+    b.innerHTML=`<div class="say">আকাশের ৫টা তারা গুনে দেখো ⭐</div><div class="room" style="background:#1e1b4b"><div style="font-size:70px">🌙</div></div>`;
+    const r=b.querySelector('.room');let n=0;
+    for(let i=0;i<5;i++){
+      const s=document.createElement('button');s.className='germ';s.textContent='⭐';s.style.left=ri(8,80)+'%';s.style.top=ri(30,80)+'%';
+      s.onclick=()=>{s.remove();snd.star();n++;say(bn(n));if(n===5){b.querySelector('.say').textContent='শুভরাত্রি শাফিন 😴 zzz';r.style.background='#0f172a';const bt=document.createElement('button');bt.className='btn green';bt.textContent='ঘুম ➡️';bt.onclick=done;b.appendChild(bt)}};
+      r.appendChild(s);
+    }
+  });
+}
+
+/* ============ শুরু ============ */
+refreshHome();show('home');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+window.__dbg={S,show,startRunner,PUZ,dayMap,storyMenu,puzzleMenu,readStory,STORIES,actWake,actBrush,actEat,actSleep,get RN(){return RN}};
+</script>
+</body>
+</html>
